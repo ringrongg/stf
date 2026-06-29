@@ -6,10 +6,16 @@ import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import heroBg from '../../assets/nig.jpg';
 
-const posts = (await getCollection('blog')).sort(
+const allPosts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const selectedTag = Astro.url.searchParams.get('tag');
+const posts = selectedTag
+	? allPosts.filter((p) => (p.data.tags ?? []).includes(selectedTag))
+	: allPosts;
 ---
 
 <!doctype html>
@@ -17,8 +23,47 @@ const posts = (await getCollection('blog')).sort(
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
-			main {
-				width: 960px;
+			.hero-bg {
+				width: 100%;
+			}
+			.hero-bg img {
+				width: 100%;
+				height: auto;
+				display: block;
+			}
+			.cards {
+				max-width: 960px;
+				margin: -4rem auto 0;
+				padding: 0 1.5rem 3rem;
+				position: relative;
+				z-index: 1;
+			}
+			.content-card {
+				background: rgba(255, 255, 255, 0.92);
+				backdrop-filter: blur(8px);
+				border-radius: 12px;
+				padding: clamp(1.2rem, 2.5vw, 2.5rem);
+				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+			}
+			.filter-bar {
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				margin-bottom: 1.5rem;
+				flex-wrap: wrap;
+			}
+			.filter-bar .current-tag {
+				font-size: 1.1rem;
+				color: rgb(var(--color-heading));
+				font-weight: 600;
+			}
+			.filter-bar .clear-tag {
+				font-size: 0.85rem;
+				color: var(--color-accent);
+				text-decoration: none;
+			}
+			.filter-bar .clear-tag:hover {
+				text-decoration: underline;
 			}
 			ul {
 				display: flex;
@@ -55,19 +100,51 @@ const posts = (await getCollection('blog')).sort(
 			}
 			.title {
 				margin: 0;
-				color: rgb(var(--black));
+				color: rgb(var(--color-heading));
 				line-height: 1;
 			}
 			.date {
-				margin: 0;
-				color: rgb(var(--gray));
+				margin: 0.25rem 0 0 0;
+				color: rgb(var(--color-muted));
+			}
+			.tags {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.3rem;
+				margin-top: 0.4rem;
+				justify-content: center;
+			}
+			.tags .tag {
+				display: inline-block;
+				padding: 0.15rem 0.55rem;
+				border-radius: 12px;
+				font-size: 0.75rem;
+				text-decoration: none;
+				color: var(--color-accent);
+				background: rgba(var(--color-muted), 0.12);
+				transition: background 0.2s, color 0.2s;
+			}
+			.tags .tag:hover {
+				background: var(--color-accent);
+				color: #fff;
 			}
 			ul li a:hover h4,
 			ul li a:hover .date {
-				color: rgb(var(--accent));
+				color: var(--color-accent);
 			}
 			ul a:hover img {
 				box-shadow: var(--box-shadow);
+			}
+			.empty {
+				text-align: center;
+				color: rgb(var(--color-muted));
+				padding: 2rem 0;
+			}
+			@media (max-width: 768px) {
+				.cards {
+					margin-top: -2rem;
+					padding: 0 1rem 3rem;
+				}
 			}
 			@media (max-width: 720px) {
 				ul {
@@ -84,31 +161,66 @@ const posts = (await getCollection('blog')).sort(
 					font-size: 1.563em;
 				}
 			}
+			@media (prefers-color-scheme: dark) {
+				.content-card {
+					background: rgba(26, 27, 38, 0.92);
+				}
+			}
 		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section>
-				<ul>
+		<div class="hero-bg">
+			<Image src={heroBg} alt="" />
+		</div>
+		<section class="cards">
+			<div class="content-card">
+				<div class="filter-bar">
 					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
+						selectedTag ? (
+							<>
+								<span class="current-tag">#{selectedTag}</span>
+								<a class="clear-tag" href="/blog">← 全部文章</a>
+							</>
+						) : (
+							<span class="current-tag">全部文章</span>
+						)
 					}
-				</ul>
-			</section>
-		</main>
+				</div>
+				{
+					posts.length === 0 ? (
+						<p class="empty">该分类下暂无文章</p>
+					) : (
+						<ul>
+							{posts.map((post) => (
+								<li>
+									<a href={`/blog/${post.id}/`}>
+										{post.data.heroImage && (
+											<Image width={720} height={360} src={post.data.heroImage} alt="" />
+										)}
+										<h4 class="title">{post.data.title}</h4>
+										<p class="date">
+											<FormattedDate date={post.data.pubDate} />
+										</p>
+									</a>
+									{
+										(post.data.tags ?? []).length > 0 && (
+											<div class="tags">
+												{post.data.tags.map((tag) => (
+													<a class="tag" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+														#{tag}
+													</a>
+												))}
+											</div>
+										)
+									}
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		</section>
 		<Footer />
 	</body>
 </html>

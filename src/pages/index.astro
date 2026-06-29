@@ -1,49 +1,125 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import heroBg from '../assets/nig.jpg';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = await getCollection('blog');
+
+// Build tag cloud: {tag, count} sorted by count desc
+const tagCounts: Record<string, number> = {};
+for (const post of posts) {
+	for (const tag of post.data.tags ?? []) {
+		tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+	}
+}
+const tagCloud = Object.entries(tagCounts)
+	.map(([tag, count]) => ({ tag, count }))
+	.sort((a, b) => b.count - a.count);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.hero-bg {
+				width: 100%;
+			}
+			.hero-bg img {
+				width: 100%;
+				height: auto;
+				display: block;
+			}
+			.cards {
+				display: flex;
+				gap: clamp(1rem, 3vw, 3rem);
+				align-items: flex-start;
+				max-width: 960px;
+				margin: -4rem auto 0;
+				padding: 0 1.5rem 3rem;
+				position: relative;
+				z-index: 1;
+			}
+			.content-card {
+				flex: 1;
+				background: rgba(255, 255, 255, 0.92);
+				backdrop-filter: blur(8px);
+				border-radius: 12px;
+				padding: clamp(1.2rem, 2.5vw, 2.5rem);
+				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+				color: rgb(var(--color-text));
+				font-size: clamp(0.85rem, 1.4vw, 1rem);
+				line-height: 1.7;
+			}
+			.content-card h2 {
+				margin: 0 0 0.75rem 0;
+				font-size: clamp(1.1rem, 2vw, 1.5rem);
+				color: rgb(var(--color-heading));
+			}
+			.tag-cloud {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-top: 0.5rem;
+			}
+			.tag-badge {
+				display: inline-block;
+				padding: 0.3rem 0.75rem;
+				border-radius: 20px;
+				font-size: 0.85rem;
+				text-decoration: none;
+				color: var(--color-accent);
+				background: rgba(var(--color-muted), 0.12);
+				transition: background 0.2s, color 0.2s;
+			}
+			.tag-badge:hover {
+				background: var(--color-accent);
+				color: #fff;
+			}
+			@media (max-width: 768px) {
+				.cards {
+					margin-top: -2rem;
+					padding: 0 1rem 3rem;
+				}
+			}
+			@media (prefers-color-scheme: dark) {
+				.content-card {
+					background: rgba(26, 27, 38, 0.92);
+				}
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
+		<div class="hero-bg">
+			<Image src={heroBg} alt="" />
+		</div>
+		<section class="cards">
+			<article class="content-card">
+				<h2>欢迎</h2>
+				<p>
+					欢迎来到我的网站，我会在这里分享我的学习笔记、技术文章和一些有趣的东西。
+				</p>
+				{
+					tagCloud.length > 0 && (
+						<>
+							<h2>分类</h2>
+							<div class="tag-cloud">
+								{tagCloud.map(({ tag, count }) => (
+									<a class="tag-badge" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+										{tag} ({count})
+									</a>
+								))}
+							</div>
+						</>
+					)
+				}
+			</article>
+		</section>
 		<Footer />
 	</body>
 </html>

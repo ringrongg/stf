@@ -1,63 +1,169 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import { Image } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import heroBg from '../assets/47fcf0506.jpg';
+import image from '../assets/fll.gif';
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
-
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
-
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
-
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
-
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title="关于" description="About me" />
+		<style>
+			.hero-bg {
+				width: 100%;
+			}
+			.hero-bg img {
+				width: 100%;
+				height: auto;
+				display: block;
+			}
+			.cards {
+				display: flex;
+				gap: clamp(1rem, 3vw, 3rem);
+				align-items: flex-start;
+				max-width: 960px;
+				margin: -4rem auto 0;
+				padding: 0 1.5rem 3rem;
+				position: relative;
+				z-index: 1;
+			}
+			.profile-card {
+				flex-shrink: 0;
+				width: clamp(240px, 24vw, 320px);
+				background: rgba(255, 255, 255, 0.92);
+				backdrop-filter: blur(8px);
+				border-radius: 12px;
+				padding: clamp(1.2rem, 2vw, 2rem);
+				text-align: center;
+				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+			}
+			.profile-card img:first-of-type {
+				width: clamp(56px, 8vw, 80px);
+				height: clamp(56px, 8vw, 80px);
+				border-radius: 50%;
+				object-fit: cover;
+			}
+			.profile-card h1 {
+				margin: 0.5rem 0 0 0;
+				font-size: clamp(1rem, 2vw, 1.5rem);
+				color: rgb(var(--color-heading));
+			}
+			.profile-card p {
+				margin: 0.25rem 0 0 0;
+				font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+				color: rgb(var(--color-muted));
+			}
+			.links {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+				justify-content: center;
+				margin-top: 0.8rem;
+			}
+			.link-btn {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.25rem;
+				padding: clamp(0.35rem, 0.7vw, 0.45rem) clamp(0.5rem, 1.2vw, 0.9rem);
+				border-radius: 8px;
+				text-decoration: none;
+				font-size: clamp(0.7rem, 1.1vw, 0.85rem);
+				font-weight: 500;
+				color: #fff;
+				transition: opacity 0.2s;
+				white-space: nowrap;
+			}
+			.link-btn:hover {
+				opacity: 0.85;
+			}
+			.link-btn.github {
+				background: #24292e;
+			}
+			.link-btn.bilibili {
+				background: #fb7299;
+			}
+			.link-btn.email {
+				background: var(--color-accent);
+			}
+			.link-btn svg {
+				width: clamp(13px, 1.3vw, 16px);
+				height: clamp(13px, 1.3vw, 16px);
+				flex-shrink: 0;
+			}
+			.content-card {
+				flex: 1;
+				min-width: 0;
+				background: rgba(255, 255, 255, 0.92);
+				backdrop-filter: blur(8px);
+				border-radius: 12px;
+				padding: clamp(1.2rem, 2.5vw, 2.5rem);
+				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+				color: rgb(var(--color-text));
+				font-size: clamp(0.85rem, 1.4vw, 1rem);
+				line-height: 1.7;
+			}
+			.content-card h2 {
+				margin: 0 0 0.75rem 0;
+				font-size: clamp(1.1rem, 2vw, 1.5rem);
+				color: rgb(var(--color-heading));
+			}
+			@media (max-width: 768px) {
+				.profile-card {
+					display: none;
+				}
+				.cards {
+					margin-top: -2rem;
+					padding: 0 1rem 3rem;
+				}
+			}
+			@media (prefers-color-scheme: dark) {
+				.profile-card,
+				.content-card {
+					background: rgba(26, 27, 38, 0.92);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<div class="hero-bg">
+			<Image src={heroBg} alt="" />
+		</div>
+		<section class="cards">
+			<aside class="profile-card">
+				<Image src={image} alt="Profile Image" />
+				<h1>rothsam</h1>
+				<p>Hello, I'm rothsam!</p>
+				<div class="links">
+					<a class="link-btn github" href="https://github.com/rothsam" target="_blank" rel="noopener">
+						<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+						GitHub
+					</a>
+					<a class="link-btn bilibili" href="https://space.bilibili.com/1090205727" target="_blank" rel="noopener">
+						<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.684.386-.933.267-.267.578-.4.933-.4zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/></svg>
+						Bilibili
+					</a>
+					<a class="link-btn email" href="mailto:rothsun@icloud.com">
+						<svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2zm13 2.383-4.708 2.825L15 11.105V5.383zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741zM1 11.105l4.708-2.897L1 5.383v5.722z"/></svg>
+						Email
+					</a>
+				</div>
+			</aside>
+			<article class="content-card">
+				<h2>关于我</h2>
+				<p>
+				一个正在寻找方向的youngman,
+				</p>
+				<p>喜欢折腾,喜欢尝试新鲜事物,
+				</p>
+				<p>喜欢研究新技术,喜欢分享自己的经验和知识。
+				</p>
+				
+			</article>
+		</section>
+		<Footer />
+	</body>
+</html>

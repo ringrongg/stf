@@ -5,17 +5,41 @@
  */
 
 :root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
-	--black: 15, 18, 25;
-	--gray: 96, 115, 159;
-	--gray-light: 229, 233, 240;
-	--gray-dark: 34, 41, 57;
-	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
+	/* light theme (default) */
+	--color-bg: #fff;
+	--color-text: 34, 41, 57;
+	--color-heading: 15, 18, 25;
+	--color-muted: 96, 115, 159;
+	--color-border: 229, 233, 240;
+	--color-code-bg: 229, 233, 240;
+	--color-accent: #2337ff;
+	--color-accent-dark: #000d8a;
+	--color-header-bg: transparent;
+	--color-header-text: #fff;
+	--gray-gradient: rgba(229, 233, 240, 50%), #fff;
 	--box-shadow:
-		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-		0 16px 32px rgba(var(--gray), 33%);
+		0 2px 6px rgba(96, 115, 159, 25%), 0 8px 24px rgba(96, 115, 159, 33%),
+		0 16px 32px rgba(96, 115, 159, 33%);
 }
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--color-bg: #1a1b26;
+		--color-text: 169, 177, 214;
+		--color-heading: 192, 202, 245;
+		--color-muted: 86, 95, 137;
+		--color-border: 41, 44, 60;
+		--color-code-bg: 41, 44, 60;
+		--color-accent: #7aa2f7;
+		--color-accent-dark: #89b4fa;
+		--color-header-text: #c0caf5;
+		--gray-gradient: rgba(41, 44, 60, 50%), #1a1b26;
+		--box-shadow:
+			0 2px 6px rgba(0, 0, 0, 40%), 0 8px 24px rgba(0, 0, 0, 50%),
+			0 16px 32px rgba(0, 0, 0, 50%);
+	}
+}
+
 body {
 	font-family: var(--font-atkinson);
 	margin: 0;
@@ -23,9 +47,10 @@ body {
 	text-align: left;
 	background: linear-gradient(var(--gray-gradient)) no-repeat;
 	background-size: 100% 600px;
+	background-color: var(--color-bg);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
-	color: rgb(var(--gray-dark));
+	color: rgb(var(--color-text));
 	font-size: 20px;
 	line-height: 1.7;
 }
@@ -42,7 +67,7 @@ h4,
 h5,
 h6 {
 	margin: 0 0 0.5rem 0;
-	color: rgb(var(--black));
+	color: rgb(var(--color-heading));
 	line-height: 1.2;
 }
 h1 {
@@ -65,10 +90,10 @@ b {
 	font-weight: 700;
 }
 a {
-	color: var(--accent);
+	color: var(--color-accent);
 }
 a:hover {
-	color: var(--accent);
+	color: var(--color-accent);
 }
 p {
 	margin-bottom: 1em;
@@ -93,7 +118,7 @@ img {
 }
 code {
 	padding: 2px 5px;
-	background-color: rgb(var(--gray-light));
+	background-color: rgb(var(--color-code-bg));
 	border-radius: 2px;
 }
 pre {
@@ -104,14 +129,14 @@ pre > code {
 	all: unset;
 }
 blockquote {
-	border-left: 4px solid var(--accent);
+	border-left: 4px solid var(--color-accent);
 	padding: 0 0 0 20px;
 	margin: 0;
 	font-size: 1.333em;
 }
 hr {
 	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
+	border-top: 1px solid rgb(var(--color-border));
 }
 @media (max-width: 720px) {
 	body {
@@ -130,12 +155,8 @@ hr {
 	height: 1px;
 	width: 1px;
 	overflow: hidden;
-	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
 	clip: rect(1px 1px 1px 1px);
-	/* maybe deprecated but we need to support legacy browsers */
 	clip: rect(1px, 1px, 1px, 1px);
-	/* modern browsers, clip-path works inwards from each corner */
 	clip-path: inset(50%);
-	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
