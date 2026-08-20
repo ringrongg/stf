@@ -1,0 +1,48 @@
+---
+interface Props {
+	tagCloud: { tag: string; count: number }[];
+	selectedTag?: string;
+}
+
+const { tagCloud, selectedTag } = Astro.props;
+---
+
+<aside class="card tag-sidebar">
+	<h2 class="sidebar-title">分类</h2>
+	<nav class="tag-cloud" aria-label="按分类筛选文章">
+		<a class="tag-badge" href="/blog" data-tag="">全部</a>
+		{
+			tagCloud.map(({ tag, count }) => (
+				<a
+					class:list={["tag-badge", { active: selectedTag === tag }]}
+					href={`/blog?tag=${encodeURIComponent(tag)}`}
+					data-tag={tag}
+				>
+					{tag}<span class="tag-count">{count}</span>
+				</a>
+			))
+		}
+	</nav>
+</aside>
+
+<style>
+	.tag-sidebar {
+		position: sticky;
+		top: 1rem;
+	}
+	.sidebar-title {
+		margin: 0 0 0.75rem 0;
+		font-size: 1.15rem;
+		color: rgb(var(--color-heading));
+	}
+	.tag-cloud {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	@media (max-width: 860px) {
+		.tag-sidebar {
+			position: static;
+		}
+	}
+</style>

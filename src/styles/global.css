@@ -160,3 +160,145 @@ hr {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/* ===== Shared layout & components (home + blog pages) ===== */
+
+/* Hero banner */
+.hero-bg {
+	width: 100%;
+}
+.hero-bg img {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+/* Two-column cards layout: narrow sidebar + wide main column */
+.cards {
+	display: flex;
+	gap: clamp(1rem, 3vw, 3rem);
+	align-items: flex-start;
+	max-width: 1080px;
+	margin: -4rem auto 0;
+	padding: 0 1.5rem 3rem;
+	position: relative;
+	z-index: 1;
+}
+.cards > .main-col {
+	flex: 1;
+	min-width: 0;
+}
+.cards > .tag-sidebar {
+	flex: 0 0 240px;
+	max-width: 100%;
+}
+
+/* Card surface */
+.card {
+	background: rgba(255, 255, 255, 0.92);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border-radius: 12px;
+	padding: clamp(1.2rem, 2.5vw, 2.5rem);
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+	color: rgb(var(--color-text));
+}
+
+/* Tag badges (sidebar + per-post tags) */
+.tag-badge {
+	display: inline-block;
+	padding: 0.3rem 0.75rem;
+	border-radius: 20px;
+	font-size: 0.85rem;
+	text-decoration: none;
+	color: var(--color-accent);
+	background: rgba(var(--color-muted), 0.12);
+	transition: background 0.2s, color 0.2s;
+}
+.tag-badge:hover,
+.tag-badge.active {
+	background: var(--color-accent);
+	color: #fff;
+}
+.tag-badge .tag-count {
+	opacity: 0.7;
+	font-size: 0.72rem;
+	margin-left: 0.15rem;
+}
+
+/* Post grid (masonry / waterfall) + post cards */
+.post-grid {
+	columns: 2;
+	column-gap: 1.5rem;
+}
+.post-card {
+	break-inside: avoid;
+	margin-bottom: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid rgb(var(--color-border));
+	border-radius: 12px;
+	background: rgba(var(--color-muted), 0.04);
+	transition: box-shadow 0.2s, transform 0.2s;
+}
+.post-card:hover {
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+	transform: translateY(-2px);
+}
+.post-link {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+.post-hero {
+	width: 100%;
+	height: auto;
+	border-radius: 8px;
+	margin-bottom: 0.6rem;
+}
+.post-title {
+	margin: 0 0 0.25rem 0;
+	font-size: 1.15rem;
+	color: rgb(var(--color-heading));
+	line-height: 1.3;
+}
+.post-date {
+	margin: 0;
+	font-size: 0.8rem;
+	color: rgb(var(--color-muted));
+}
+.post-excerpt {
+	margin: 0.5rem 0 0 0;
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+.post-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-top: 0.75rem;
+}
+.post-tags .tag-badge {
+	font-size: 0.75rem;
+	padding: 0.15rem 0.55rem;
+}
+
+@media (max-width: 860px) {
+	.cards {
+		flex-direction: column;
+		margin-top: -2rem;
+		padding: 0 1rem 3rem;
+	}
+	.cards > .tag-sidebar {
+		flex: 0 0 auto;
+		width: 100%;
+	}
+	.post-grid {
+		columns: 1;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.card {
+		background: rgba(26, 27, 38, 0.92);
+	}
+}

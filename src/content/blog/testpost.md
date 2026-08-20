@@ -1,6 +1,6 @@
 ---
 title: 'BV1Fg7r6bE81—笔记'
-description: 'good as fug'
+description: '勇敢，勇敢，我的朋友'
 pubDate: 'Jun 29 2026'
 heroImage: ''
 tags: ['成长']

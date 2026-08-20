@@ -5,6 +5,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import TagSidebar from '../../components/TagSidebar.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import heroBg from '../../assets/nig.jpg';
 
@@ -12,10 +13,16 @@ const allPosts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
-const selectedTag = Astro.url.searchParams.get('tag');
-const posts = selectedTag
-	? allPosts.filter((p) => (p.data.tags ?? []).includes(selectedTag))
-	: allPosts;
+// Tag cloud (kept in sync with the home page)
+const tagCounts: Record<string, number> = {};
+for (const post of allPosts) {
+	for (const tag of post.data.tags ?? []) {
+		tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+	}
+}
+const tagCloud = Object.entries(tagCounts)
+	.map(([tag, count]) => ({ tag, count }))
+	.sort((a, b) => b.count - a.count);
 ---
 
 <!doctype html>
@@ -23,148 +30,69 @@ const posts = selectedTag
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
-			.hero-bg {
-				width: 100%;
+			.col-title {
+				margin: 0 0 1rem 0;
+				font-size: clamp(1.1rem, 2vw, 1.5rem);
+				color: rgb(var(--color-heading));
 			}
-			.hero-bg img {
-				width: 100%;
-				height: auto;
-				display: block;
-			}
-			.cards {
-				max-width: 960px;
-				margin: -4rem auto 0;
-				padding: 0 1.5rem 3rem;
-				position: relative;
-				z-index: 1;
-			}
-			.content-card {
-				background: rgba(255, 255, 255, 0.92);
-				backdrop-filter: blur(8px);
-				border-radius: 12px;
-				padding: clamp(1.2rem, 2.5vw, 2.5rem);
-				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-			}
-			.filter-bar {
+			.search-bar {
 				display: flex;
 				align-items: center;
-				gap: 0.5rem;
-				margin-bottom: 1.5rem;
-				flex-wrap: wrap;
-			}
-			.filter-bar .current-tag {
-				font-size: 1.1rem;
-				color: rgb(var(--color-heading));
-				font-weight: 600;
-			}
-			.filter-bar .clear-tag {
-				font-size: 0.85rem;
-				color: var(--color-accent);
-				text-decoration: none;
-			}
-			.filter-bar .clear-tag:hover {
-				text-decoration: underline;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
+				gap: 0.75rem;
 				margin-bottom: 1rem;
-				text-align: center;
+				flex-wrap: wrap;
 			}
-			ul li:first-child img {
-				width: 100%;
+			#post-search {
+				flex: 1;
+				min-width: 200px;
+				padding: 0.6rem 0.9rem;
+				font-size: 1rem;
+				border: 1px solid rgb(var(--color-border));
+				border-radius: 10px;
+				background: rgba(var(--color-muted), 0.06);
+				color: rgb(var(--color-text));
 			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
+			#post-search:focus {
+				outline: 2px solid var(--color-accent);
+				outline-offset: 1px;
 			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--color-heading));
-				line-height: 1;
-			}
-			.date {
-				margin: 0.25rem 0 0 0;
+			.result-count {
+				font-size: 0.85rem;
 				color: rgb(var(--color-muted));
+				white-space: nowrap;
 			}
-			.tags {
+			.active-filters {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.3rem;
-				margin-top: 0.4rem;
-				justify-content: center;
+				gap: 0.5rem;
+				margin-bottom: 1rem;
 			}
-			.tags .tag {
-				display: inline-block;
-				padding: 0.15rem 0.55rem;
-				border-radius: 12px;
-				font-size: 0.75rem;
-				text-decoration: none;
-				color: var(--color-accent);
-				background: rgba(var(--color-muted), 0.12);
-				transition: background 0.2s, color 0.2s;
+			.active-filters:empty {
+				margin-bottom: 0;
 			}
-			.tags .tag:hover {
-				background: var(--color-accent);
+			.filter-chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.35rem;
+				padding: 0.25rem 0.6rem;
+				border-radius: 20px;
+				font-size: 0.8rem;
 				color: #fff;
+				background: var(--color-accent);
 			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: var(--color-accent);
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
+			.filter-chip button {
+				background: none;
+				border: none;
+				color: #fff;
+				font-size: 1rem;
+				line-height: 1;
+				cursor: pointer;
+				padding: 0;
 			}
 			.empty {
 				text-align: center;
 				color: rgb(var(--color-muted));
 				padding: 2rem 0;
-			}
-			@media (max-width: 768px) {
-				.cards {
-					margin-top: -2rem;
-					padding: 0 1rem 3rem;
-				}
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-			@media (prefers-color-scheme: dark) {
-				.content-card {
-					background: rgba(26, 27, 38, 0.92);
-				}
 			}
 		</style>
 	</head>
@@ -174,53 +102,170 @@ const posts = selectedTag
 			<Image src={heroBg} alt="" />
 		</div>
 		<section class="cards">
-			<div class="content-card">
-				<div class="filter-bar">
+			<TagSidebar tagCloud={tagCloud} />
+			<div class="main-col card">
+				<h2 class="col-title">文章归档</h2>
+				<div class="search-bar">
+					<input
+						type="search"
+						id="post-search"
+						placeholder="搜索文章标题…"
+						autocomplete="off"
+						aria-label="搜索文章标题"
+					/>
+					<span class="result-count" id="result-count"></span>
+				</div>
+				<div class="active-filters" id="active-filters"></div>
+				<p class="empty" id="empty-msg" style="display:none;">没有找到匹配的文章</p>
+				<div class="post-grid" id="post-grid">
 					{
-						selectedTag ? (
-							<>
-								<span class="current-tag">#{selectedTag}</span>
-								<a class="clear-tag" href="/blog">← 全部文章</a>
-							</>
-						) : (
-							<span class="current-tag">全部文章</span>
-						)
+						allPosts.map((post) => (
+							<article
+								class="post-card"
+								data-title={post.data.title}
+								data-tags={(post.data.tags ?? []).join(',')}
+							>
+								<a class="post-link" href={`/blog/${post.id}/`}>
+									{post.data.heroImage && (
+										<Image
+											class="post-hero"
+											width={720}
+											height={360}
+											src={post.data.heroImage}
+											alt=""
+										/>
+									)}
+									<h3 class="post-title">{post.data.title}</h3>
+									<p class="post-date">
+										<FormattedDate date={post.data.pubDate} />
+									</p>
+									{post.data.description && (
+										<p class="post-excerpt">{post.data.description}</p>
+									)}
+								</a>
+								{(post.data.tags ?? []).length > 0 && (
+									<div class="post-tags">
+										{post.data.tags.map((tag) => (
+											<a
+												class="tag-badge"
+												href={`/blog?tag=${encodeURIComponent(tag)}`}
+												data-tag={tag}
+											>
+												#{tag}
+											</a>
+										))}
+									</div>
+								)}
+							</article>
+						))
 					}
 				</div>
-				{
-					posts.length === 0 ? (
-						<p class="empty">该分类下暂无文章</p>
-					) : (
-						<ul>
-							{posts.map((post) => (
-								<li>
-									<a href={`/blog/${post.id}/`}>
-										{post.data.heroImage && (
-											<Image width={720} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<h4 class="title">{post.data.title}</h4>
-										<p class="date">
-											<FormattedDate date={post.data.pubDate} />
-										</p>
-									</a>
-									{
-										(post.data.tags ?? []).length > 0 && (
-											<div class="tags">
-												{post.data.tags.map((tag) => (
-													<a class="tag" href={`/blog?tag=${encodeURIComponent(tag)}`}>
-														#{tag}
-													</a>
-												))}
-											</div>
-										)
-									}
-								</li>
-							))}
-						</ul>
-					)
-				}
 			</div>
 		</section>
 		<Footer />
+		<script>
+			const searchInput = /** @type {HTMLInputElement} */ (document.getElementById('post-search'));
+			const grid = /** @type {HTMLElement} */ (document.getElementById('post-grid'));
+			const emptyMsg = /** @type {HTMLElement} */ (document.getElementById('empty-msg'));
+			const resultCount = /** @type {HTMLElement} */ (document.getElementById('result-count'));
+			const activeFilters = /** @type {HTMLElement} */ (document.getElementById('active-filters'));
+			const cards = /** @type {HTMLElement[]} */ (Array.from(grid.querySelectorAll('.post-card')));
+
+			let currentTag = null;
+			let currentQuery = '';
+
+			// Substring match first, then fall back to fuzzy subsequence match.
+			function fuzzyMatch(query, text) {
+				query = query.trim().toLowerCase();
+				if (!query) return true;
+				text = text.toLowerCase();
+				if (text.includes(query)) return true;
+				let qi = 0;
+				for (let i = 0; i < text.length && qi < query.length; i++) {
+					if (text[i] === query[qi]) qi++;
+				}
+				return qi === query.length;
+			}
+
+			function syncURL() {
+				const params = new URLSearchParams();
+				if (currentTag) params.set('tag', currentTag);
+				if (currentQuery) params.set('q', currentQuery);
+				const qs = params.toString();
+				history.replaceState(null, '', qs ? `/blog?${qs}` : '/blog');
+			}
+
+			function applyFilter() {
+				let visible = 0;
+				for (const card of cards) {
+					const title = card.dataset.title || '';
+					const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+					const matchTag = !currentTag || tags.includes(currentTag);
+					const matchQuery = fuzzyMatch(currentQuery, title);
+					const show = matchTag && matchQuery;
+					card.style.display = show ? '' : 'none';
+					if (show) visible++;
+				}
+				emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+				resultCount.textContent = `共 ${visible} 篇`;
+
+				document.querySelectorAll('.tag-badge[data-tag]').forEach((el) => {
+					const t = el.dataset.tag || '';
+					el.classList.toggle('active', currentTag ? t === currentTag : t === '');
+				});
+
+				activeFilters.innerHTML = '';
+				if (currentTag) {
+					const chip = document.createElement('span');
+					chip.className = 'filter-chip';
+					chip.textContent = `#${currentTag} `;
+					const btn = document.createElement('button');
+					btn.type = 'button';
+					btn.setAttribute('aria-label', '清除分类筛选');
+					btn.textContent = '×';
+					btn.addEventListener('click', () => {
+						currentTag = null;
+						syncURL();
+						applyFilter();
+					});
+					chip.appendChild(btn);
+					activeFilters.appendChild(chip);
+				}
+			}
+
+			// Initialize from the URL (supports links like /blog?tag=fedora from the home page).
+			const params = new URLSearchParams(window.location.search);
+			currentTag = params.get('tag') || null;
+			currentQuery = params.get('q') || '';
+			searchInput.value = currentQuery;
+
+			searchInput.addEventListener('input', () => {
+				currentQuery = searchInput.value;
+				syncURL();
+				applyFilter();
+			});
+
+			// Intercept tag clicks (sidebar + per-post tags) for in-place filtering.
+			document.querySelectorAll('a.tag-badge[data-tag]').forEach((el) => {
+				el.addEventListener('click', (e) => {
+					e.preventDefault();
+					const t = el.dataset.tag || '';
+					currentTag = t ? t : null;
+					syncURL();
+					applyFilter();
+					grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				});
+			});
+
+			window.addEventListener('popstate', () => {
+				const p = new URLSearchParams(window.location.search);
+				currentTag = p.get('tag') || null;
+				currentQuery = p.get('q') || '';
+				searchInput.value = currentQuery;
+				applyFilter();
+			});
+
+			applyFilter();
+		</script>
 	</body>
 </html>

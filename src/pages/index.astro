@@ -5,6 +5,8 @@ import heroBg from '../assets/nig.jpg';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import TagSidebar from '../components/TagSidebar.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = await getCollection('blog');
@@ -19,6 +21,11 @@ for (const post of posts) {
 const tagCloud = Object.entries(tagCounts)
 	.map(([tag, count]) => ({ tag, count }))
 	.sort((a, b) => b.count - a.count);
+
+// Recent 6 posts (newest first)
+const recentPosts = [...posts]
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 6);
 ---
 
 <!doctype html>
@@ -26,70 +33,20 @@ const tagCloud = Object.entries(tagCounts)
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
-			.hero-bg {
-				width: 100%;
-			}
-			.hero-bg img {
-				width: 100%;
-				height: auto;
-				display: block;
-			}
-			.cards {
-				display: flex;
-				gap: clamp(1rem, 3vw, 3rem);
-				align-items: flex-start;
-				max-width: 960px;
-				margin: -4rem auto 0;
-				padding: 0 1.5rem 3rem;
-				position: relative;
-				z-index: 1;
-			}
-			.content-card {
-				flex: 1;
-				background: rgba(255, 255, 255, 0.92);
-				backdrop-filter: blur(8px);
-				border-radius: 12px;
-				padding: clamp(1.2rem, 2.5vw, 2.5rem);
-				box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-				color: rgb(var(--color-text));
-				font-size: clamp(0.85rem, 1.4vw, 1rem);
-				line-height: 1.7;
-			}
-			.content-card h2 {
-				margin: 0 0 0.75rem 0;
+			.col-title {
+				margin: 0 0 1.25rem 0;
 				font-size: clamp(1.1rem, 2vw, 1.5rem);
 				color: rgb(var(--color-heading));
 			}
-			.tag-cloud {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.5rem;
-				margin-top: 0.5rem;
-			}
-			.tag-badge {
+			.view-all {
 				display: inline-block;
-				padding: 0.3rem 0.75rem;
-				border-radius: 20px;
-				font-size: 0.85rem;
-				text-decoration: none;
+				margin-top: 0.5rem;
+				font-size: 0.9rem;
 				color: var(--color-accent);
-				background: rgba(var(--color-muted), 0.12);
-				transition: background 0.2s, color 0.2s;
+				text-decoration: none;
 			}
-			.tag-badge:hover {
-				background: var(--color-accent);
-				color: #fff;
-			}
-			@media (max-width: 768px) {
-				.cards {
-					margin-top: -2rem;
-					padding: 0 1rem 3rem;
-				}
-			}
-			@media (prefers-color-scheme: dark) {
-				.content-card {
-					background: rgba(26, 27, 38, 0.92);
-				}
+			.view-all:hover {
+				text-decoration: underline;
 			}
 		</style>
 	</head>
@@ -99,26 +56,50 @@ const tagCloud = Object.entries(tagCounts)
 			<Image src={heroBg} alt="" />
 		</div>
 		<section class="cards">
-			<article class="content-card">
-				<h2>欢迎</h2>
-				<p>
-					欢迎来到我的网站，我会在这里分享我的学习笔记、技术文章和一些有趣的东西。
-				</p>
-				{
-					tagCloud.length > 0 && (
-						<>
-							<h2>分类</h2>
-							<div class="tag-cloud">
-								{tagCloud.map(({ tag, count }) => (
-									<a class="tag-badge" href={`/blog?tag=${encodeURIComponent(tag)}`}>
-										{tag} ({count})
-									</a>
-								))}
-							</div>
-						</>
-					)
-				}
-			</article>
+			<TagSidebar tagCloud={tagCloud} />
+			<div class="main-col card">
+				<h2 class="col-title">最近文章</h2>
+				<div class="post-grid">
+					{
+						recentPosts.map((post) => (
+							<article class="post-card">
+								<a class="post-link" href={`/blog/${post.id}/`}>
+									{post.data.heroImage && (
+										<Image
+											class="post-hero"
+											width={720}
+											height={360}
+											src={post.data.heroImage}
+											alt=""
+										/>
+									)}
+									<h3 class="post-title">{post.data.title}</h3>
+									<p class="post-date">
+										<FormattedDate date={post.data.pubDate} />
+									</p>
+									{post.data.description && (
+										<p class="post-excerpt">{post.data.description}</p>
+									)}
+								</a>
+								{(post.data.tags ?? []).length > 0 && (
+									<div class="post-tags">
+										{post.data.tags.map((tag) => (
+											<a
+												class="tag-badge"
+												href={`/blog?tag=${encodeURIComponent(tag)}`}
+												data-tag={tag}
+											>
+												#{tag}
+											</a>
+										))}
+									</div>
+								)}
+							</article>
+						))
+					}
+				</div>
+				<a class="view-all" href="/blog">查看全部文章 →</a>
+			</div>
 		</section>
 		<Footer />
 	</body>
